@@ -8,14 +8,15 @@ interface ChatMessageProps {
   isOwnMessage: boolean;
   currentUsername: string;
   onReply?: (message: Message) => void;
+  isBeingRepliedTo?: boolean;
 }
 
-export default function ChatMessage({ message, isOwnMessage, currentUsername, onReply }: ChatMessageProps) {
+export default function ChatMessage({ message, isOwnMessage, currentUsername, onReply, isBeingRepliedTo }: ChatMessageProps) {
   const formattedTime = formatDistanceToNow(message.timestamp, { addSuffix: true });
 
   return (
     <div
-      className={`flex flex-col ${isOwnMessage ? "items-end" : "items-start"} mb-3 group`}
+      className={`flex flex-col ${isOwnMessage ? "items-end" : "items-start"} mb-3 group relative`}
       data-testid={`message-${message.id}`}
     >
       {!isOwnMessage && (
@@ -36,11 +37,11 @@ export default function ChatMessage({ message, isOwnMessage, currentUsername, on
           </Button>
         )}
         <div
-          className={`max-w-xs md:max-w-md px-4 py-2 ${
+          className={`max-w-xs md:max-w-md px-4 py-2 transition-all ${
             isOwnMessage
               ? "bg-primary text-primary-foreground rounded-2xl rounded-tr-sm"
               : "bg-secondary text-secondary-foreground rounded-2xl rounded-tl-sm"
-          }`}
+          } ${isBeingRepliedTo ? "ring-2 ring-primary/50" : ""}`}
           data-testid={`bubble-${message.id}`}
         >
           {message.replyTo && (
@@ -76,6 +77,11 @@ export default function ChatMessage({ message, isOwnMessage, currentUsername, on
       <span className="text-xs opacity-60 mt-1 px-1" data-testid={`time-${message.id}`}>
         {formattedTime}
       </span>
+      
+      {/* Visual connector line when this message is being replied to */}
+      {isBeingRepliedTo && (
+        <div className="absolute -bottom-3 left-8 w-0.5 h-3 bg-primary/30" data-testid="reply-connector" />
+      )}
     </div>
   );
 }

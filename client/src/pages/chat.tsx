@@ -87,6 +87,13 @@ export default function Chat() {
     setReplyingTo(null);
   };
 
+  // Find which messages are being replied to
+  const repliedToIds = new Set(
+    messages
+      .filter(msg => msg.replyTo)
+      .map(msg => msg.replyTo!.id)
+  );
+
   if (!username) {
     return <UsernameModal onSubmit={handleUsernameSubmit} />;
   }
@@ -108,6 +115,7 @@ export default function Chat() {
                     isOwnMessage={message.username === username}
                     currentUsername={username}
                     onReply={handleReply}
+                    isBeingRepliedTo={repliedToIds.has(message.id)}
                   />
                 ))}
                 <div ref={messagesEndRef} />
