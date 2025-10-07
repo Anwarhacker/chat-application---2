@@ -5,6 +5,11 @@ export const messageSchema = z.object({
   username: z.string(),
   text: z.string(),
   timestamp: z.number(),
+  replyTo: z.object({
+    id: z.string(),
+    username: z.string(),
+    text: z.string(),
+  }).optional(),
 });
 
 export const userSchema = z.object({

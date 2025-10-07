@@ -13,6 +13,7 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [users, setUsers] = useState<ChatUser[]>([]);
   const [ws, setWs] = useState<WebSocket | null>(null);
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -28,7 +29,6 @@ export default function Chat() {
     const id = Math.random().toString(36).substr(2, 9);
     setUserId(id);
 
-    // Connect to WebSocket on /ws path
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const websocket = new WebSocket(`${protocol}//${window.location.host}/ws`);
 
@@ -67,15 +67,24 @@ export default function Chat() {
     };
   };
 
-  const handleSendMessage = (text: string) => {
+  const handleSendMessage = (text: string, replyTo?: { id: string; username: string; text: string }) => {
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({
         type: 'message',
         text,
         username,
         userId,
+        replyTo,
       }));
     }
+  };
+
+  const handleReply = (message: Message) => {
+    setReplyingTo(message);
+  };
+
+  const handleCancelReply = () => {
+    setReplyingTo(null);
   };
 
   if (!username) {
@@ -98,13 +107,19 @@ export default function Chat() {
                     message={message}
                     isOwnMessage={message.username === username}
                     currentUsername={username}
+                    onReply={handleReply}
                   />
                 ))}
                 <div ref={messagesEndRef} />
               </>
             )}
           </div>
-          <ChatInput onSendMessage={handleSendMessage} disabled={!ws || ws.readyState !== WebSocket.OPEN} />
+          <ChatInput 
+            onSendMessage={handleSendMessage} 
+            disabled={!ws || ws.readyState !== WebSocket.OPEN}
+            replyingTo={replyingTo}
+            onCancelReply={handleCancelReply}
+          />
         </div>
         <UserList users={users} currentUserId={userId} />
       </div>

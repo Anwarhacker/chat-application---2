@@ -1,18 +1,21 @@
 import { Message } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
+import { Reply } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ChatMessageProps {
   message: Message;
   isOwnMessage: boolean;
   currentUsername: string;
+  onReply?: (message: Message) => void;
 }
 
-export default function ChatMessage({ message, isOwnMessage, currentUsername }: ChatMessageProps) {
+export default function ChatMessage({ message, isOwnMessage, currentUsername, onReply }: ChatMessageProps) {
   const formattedTime = formatDistanceToNow(message.timestamp, { addSuffix: true });
 
   return (
     <div
-      className={`flex flex-col ${isOwnMessage ? "items-end" : "items-start"} mb-3`}
+      className={`flex flex-col ${isOwnMessage ? "items-end" : "items-start"} mb-3 group`}
       data-testid={`message-${message.id}`}
     >
       {!isOwnMessage && (
@@ -20,15 +23,50 @@ export default function ChatMessage({ message, isOwnMessage, currentUsername }: 
           {message.username}
         </span>
       )}
-      <div
-        className={`max-w-xs md:max-w-md px-4 py-2 ${
-          isOwnMessage
-            ? "bg-primary text-primary-foreground rounded-2xl rounded-tr-sm"
-            : "bg-secondary text-secondary-foreground rounded-2xl rounded-tl-sm"
-        }`}
-        data-testid={`bubble-${message.id}`}
-      >
-        <p className="text-sm break-words">{message.text}</p>
+      <div className="flex items-end gap-1">
+        {!isOwnMessage && onReply && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={() => onReply(message)}
+            data-testid={`button-reply-${message.id}`}
+          >
+            <Reply className="h-3 w-3" />
+          </Button>
+        )}
+        <div
+          className={`max-w-xs md:max-w-md px-4 py-2 ${
+            isOwnMessage
+              ? "bg-primary text-primary-foreground rounded-2xl rounded-tr-sm"
+              : "bg-secondary text-secondary-foreground rounded-2xl rounded-tl-sm"
+          }`}
+          data-testid={`bubble-${message.id}`}
+        >
+          {message.replyTo && (
+            <div
+              className={`mb-2 pb-2 border-l-2 pl-2 text-xs opacity-75 ${
+                isOwnMessage ? "border-primary-foreground" : "border-foreground"
+              }`}
+              data-testid={`reply-ref-${message.id}`}
+            >
+              <div className="font-semibold">{message.replyTo.username}</div>
+              <div className="truncate">{message.replyTo.text}</div>
+            </div>
+          )}
+          <p className="text-sm break-words">{message.text}</p>
+        </div>
+        {isOwnMessage && onReply && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={() => onReply(message)}
+            data-testid={`button-reply-${message.id}`}
+          >
+            <Reply className="h-3 w-3" />
+          </Button>
+        )}
       </div>
       <span className="text-xs opacity-60 mt-1 px-1" data-testid={`time-${message.id}`}>
         {formattedTime}

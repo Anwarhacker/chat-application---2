@@ -6,7 +6,6 @@ import { Message, ChatUser } from "@shared/schema";
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   
-  // Create WebSocket server with noServer option to handle upgrade manually
   const wss = new WebSocketServer({ noServer: true });
 
   const messages: Message[] = [];
@@ -39,7 +38,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }
 
-  // Handle WebSocket upgrade only for /ws path
   httpServer.on('upgrade', (request, socket, head) => {
     if (request.url === '/ws') {
       wss.handleUpgrade(request, socket, head, (ws) => {
@@ -62,7 +60,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
           users.set(ws, user);
 
-          // Send message history to new user
           ws.send(JSON.stringify({
             type: 'history',
             messages,
@@ -75,6 +72,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             username: parsed.username,
             text: parsed.text,
             timestamp: Date.now(),
+            replyTo: parsed.replyTo,
           };
 
           messages.push(message);
