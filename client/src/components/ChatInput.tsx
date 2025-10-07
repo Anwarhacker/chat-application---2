@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
+import EmojiPicker from "./EmojiPicker";
 
 interface ChatInputProps {
   onSendMessage: (text: string) => void;
@@ -9,6 +10,7 @@ interface ChatInputProps {
 
 export default function ChatInput({ onSendMessage, disabled = false }: ChatInputProps) {
   const [message, setMessage] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,10 +27,29 @@ export default function ChatInput({ onSendMessage, disabled = false }: ChatInput
     }
   };
 
+  const handleEmojiSelect = (emoji: string) => {
+    const input = inputRef.current;
+    if (input) {
+      const cursorPosition = input.selectionStart || message.length;
+      const newMessage = 
+        message.slice(0, cursorPosition) + emoji + message.slice(cursorPosition);
+      setMessage(newMessage);
+      
+      // Set focus back to input and move cursor after emoji
+      setTimeout(() => {
+        input.focus();
+        input.setSelectionRange(cursorPosition + emoji.length, cursorPosition + emoji.length);
+      }, 0);
+    } else {
+      setMessage(message + emoji);
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className="border-t bg-background p-4">
       <div className="flex gap-2 items-center">
         <input
+          ref={inputRef}
           type="text"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
@@ -38,6 +59,7 @@ export default function ChatInput({ onSendMessage, disabled = false }: ChatInput
           className="flex-1 px-4 py-3 bg-secondary text-foreground rounded-md border-0 focus:outline-none focus:ring-2 focus:ring-primary"
           data-testid="input-message"
         />
+        <EmojiPicker onEmojiSelect={handleEmojiSelect} />
         <Button
           type="submit"
           size="icon"
