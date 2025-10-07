@@ -1,6 +1,6 @@
 import { Message } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
-import { Reply } from "lucide-react";
+import { Reply, CornerDownRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ChatMessageProps {
@@ -45,13 +45,18 @@ export default function ChatMessage({ message, isOwnMessage, currentUsername, on
         >
           {message.replyTo && (
             <div
-              className={`mb-2 pb-2 border-l-2 pl-2 text-xs opacity-75 ${
-                isOwnMessage ? "border-primary-foreground" : "border-foreground"
+              className={`mb-2 pb-2 border-l-4 pl-3 rounded-sm ${
+                isOwnMessage 
+                  ? "bg-primary-foreground/10 border-primary-foreground" 
+                  : "bg-foreground/10 border-foreground"
               }`}
               data-testid={`reply-ref-${message.id}`}
             >
-              <div className="font-semibold">{message.replyTo.username}</div>
-              <div className="truncate">{message.replyTo.text}</div>
+              <div className="flex items-center gap-1 mb-1">
+                <CornerDownRight className="h-3 w-3" />
+                <span className="text-xs font-semibold">Replying to {message.replyTo.username}</span>
+              </div>
+              <div className="text-xs opacity-75 line-clamp-2">{message.replyTo.text}</div>
             </div>
           )}
           <p className="text-sm break-words">{message.text}</p>
