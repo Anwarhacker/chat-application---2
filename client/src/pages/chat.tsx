@@ -29,35 +29,37 @@ export default function Chat() {
     const id = Math.random().toString(36).substr(2, 9);
     setUserId(id);
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const websocket = new WebSocket(`${protocol}//${window.location.host}/ws`);
 
     websocket.onopen = () => {
-      websocket.send(JSON.stringify({
-        type: 'join',
-        username: name,
-        userId: id,
-      }));
+      websocket.send(
+        JSON.stringify({
+          type: "join",
+          username: name,
+          userId: id,
+        })
+      );
     };
 
     websocket.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      if (data.type === 'message') {
+      if (data.type === "message") {
         setMessages((prev) => [...prev, data.message]);
-      } else if (data.type === 'users') {
+      } else if (data.type === "users") {
         setUsers(data.users);
-      } else if (data.type === 'history') {
+      } else if (data.type === "history") {
         setMessages(data.messages);
       }
     };
 
     websocket.onerror = (error) => {
-      console.error('WebSocket error:', error);
+      console.error("WebSocket error:", error);
     };
 
     websocket.onclose = () => {
-      console.log('WebSocket connection closed');
+      console.log("WebSocket connection closed");
     };
 
     setWs(websocket);
@@ -67,15 +69,20 @@ export default function Chat() {
     };
   };
 
-  const handleSendMessage = (text: string, replyTo?: { id: string; username: string; text: string }) => {
+  const handleSendMessage = (
+    text: string,
+    replyTo?: { id: string; username: string; text: string }
+  ) => {
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({
-        type: 'message',
-        text,
-        username,
-        userId,
-        replyTo,
-      }));
+      ws.send(
+        JSON.stringify({
+          type: "message",
+          text,
+          username,
+          userId,
+          replyTo,
+        })
+      );
     }
   };
 
@@ -89,9 +96,7 @@ export default function Chat() {
 
   // Find which messages are being replied to
   const repliedToIds = new Set(
-    messages
-      .filter(msg => msg.replyTo)
-      .map(msg => msg.replyTo!.id)
+    messages.filter((msg) => msg.replyTo).map((msg) => msg.replyTo!.id)
   );
 
   if (!username) {
@@ -102,8 +107,11 @@ export default function Chat() {
     <div className="h-screen flex flex-col bg-background">
       <ChatHeader onlineCount={users.length} />
       <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 flex flex-col">
-          <div className="flex-1 overflow-y-auto p-4" data-testid="messages-container">
+        <div className="flex-1 flex flex-col min-w-0">
+          <div
+            className="flex-1 overflow-y-auto p-2 sm:p-4"
+            data-testid="messages-container"
+          >
             {messages.length === 0 ? (
               <EmptyChat />
             ) : (
@@ -122,8 +130,8 @@ export default function Chat() {
               </>
             )}
           </div>
-          <ChatInput 
-            onSendMessage={handleSendMessage} 
+          <ChatInput
+            onSendMessage={handleSendMessage}
             disabled={!ws || ws.readyState !== WebSocket.OPEN}
             replyingTo={replyingTo}
             onCancelReply={handleCancelReply}
